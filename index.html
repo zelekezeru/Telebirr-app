@@ -1,379 +1,1311 @@
--700 mb-2">Transactions</div>
-<div id="dashboard-recent-tx" class="space-y-2">
-<div class="text-gray-400 text-center py-4">No recent transactions yet</div>
-</div>
-</div>
-</div>
-</div>
-<!-- SCREEN 4: SEND MONEY FLOW -->
-<div id="screen-send-flow" class="screen pt-11">
-<div class="p-4 border-b border-gray-100 flex items-center gap-3">
-<button onclick="goToScreen('screen-dashboard')" class="text-lg">←</button>
-<h2 class="font-bold text-base text-gray-800">Send Money</h2>
-</div>
-<div class="p-5 flex-1 flex flex-col">
-<div class="mb-5">
-<label class="text-xs text-gray-500 font-medium mb-2 block">Recipient Mobile Number</label>
-<div class="flex items-center border border-gray-300 rounded-lg p-3 bg-gray-50">
-<span class="font-semibold text-gray-800 mr-2">+251</span>
-<input type="tel" id="recipient-phone" class="bg-transparent outline-none w-full font-medium text-gray-900" placeholder="Enter mobile number">
-</div>
-</div>
-<button onclick="handlePhoneEntered()" class="w-full telebirr-green text-white font-medium py-3 rounded-lg hover:opacity-90 active:scale-95 transition-all text-sm">Next</button>
-</div>
-<!-- MODAL: ENTER RECIPIENT NAME -->
-<div id="modal-name" class="hidden absolute inset-0 bg-black/50 z-50 flex items-end justify-center">
-<div class="bg-white w-full rounded-t-3xl p-6 transition-transform duration-300 transform translate-y-0">
-<div class="w-12 h-1 bg-gray-300 rounded-full mx-auto mb-4"></div>
-<h3 class="text-base font-bold text-gray-900 mb-1">Recipient Name</h3>
-<p class="text-xs text-gray-500 mb-4">Please enter the payee name for +251 <span id="display-entered-phone" class="font-semibold"></span>:</p>
-<div class="mb-4">
-<input type="text" id="recipient-name" class="w-full border border-gray-300 rounded-lg p-3 outline-none focus:border-[#2BB673] font-medium text-gray-900" placeholder="Enter full name">
-</div>
-<div class="flex gap-3">
-<button onclick="closeNameModal()" class="flex-1 bg-gray-100 text-gray-600 py-3 rounded-lg font-medium text-sm">Cancel</button>
-<button onclick="confirmRecipientName()" class="flex-1 telebirr-green text-white py-3 rounded-lg font-medium text-sm">Continue</button>
-</div>
-</div>
-</div>
-</div>
-<!-- SCREEN 5: AMOUNT & NOTE ENTRY -->
-<div id="screen-amount" class="screen pt-11">
-<div class="p-4 border-b border-gray-100 flex items-center gap-3">
-<button onclick="goToScreen('screen-send-flow')" class="text-lg">←</button>
-<h2 class="font-bold text-base text-gray-800">Send Money</h2>
-</div>
-<div class="p-5 flex-1 flex flex-col justify-between">
-<div>
-<div class="bg-gray-50 p-4 rounded-xl border border-gray-100 mb-5">
-<div class="text-xs text-gray-400">Recipient Payee</div>
-<div id="detail-recipient-name" class="font-bold text-base text-gray-800">-</div>
-<div id="detail-recipient-phone" class="text-xs text-gray-500">+251 -</div>
-</div>
-<div class="mb-4">
-<label class="text-xs text-gray-500 font-medium mb-1.5 block">Amount (ETB)</label>
-<div class="relative">
-<input type="number" id="transfer-amount" oninput="updateFeeDisplay()" class="w-full border border-gray-300 rounded-lg p-3.5 font-bold text-lg text-gray-900 outline-none focus:border-[#2BB673]" placeholder="0.00">
-<span class="absolute right-4 top-4 font-bold text-gray-400 text-sm">ETB</span>
-</div>
-<div id="fee-preview-text" class="text-[11px] telebirr-text-green mt-1 font-medium">Estimated fee: 0.00 ETB</div>
-</div>
-<div class="mb-4">
-<label class="text-xs text-gray-500 font-medium mb-1.5 block">Note (Optional)</label>
-<input type="text" id="transfer-note" value="Taxi" class="w-full border border-gray-300 rounded-lg p-3 text-sm outline-none focus:border-[#2BB673] text-gray-800" placeholder="Add notes (e.g., Taxi)">
-</div>
-</div>
-<button onclick="showConfirmationSheet()" class="w-full telebirr-green text-white font-medium py-3.5 rounded-xl hover:opacity-90 active:scale-95 transition-all text-sm mb-4">Next</button>
-</div>
-</div>
-<!-- SCREEN 6: CONFIRMATION MODAL -->
-<div id="screen-confirm" class="screen pt-11 bg-gray-50">
-<div class="p-4 border-b border-gray-100 flex items-center gap-3 bg-white">
-<button onclick="goToScreen('screen-amount')" class="text-lg">←</button>
-<h2 class="font-bold text-base text-gray-800">Confirm Payment</h2>
-</div>
-<div class="p-5 flex-1 flex flex-col justify-between">
-<div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
-<div class="text-center mb-6">
-<p class="text-xs text-gray-500 mb-1">Send Money to <span id="summary-name" class="font-semibold text-gray-800">-</span></p>
-<div class="text-2xl font-extrabold text-gray-900"><span id="summary-total">0.00</span> <span class="text-xs font-semibold text-gray-500">ETB</span></div>
-</div>
-<div class="space-y-3.5 border-t border-gray-100 pt-4 text-xs">
-<div class="flex justify-between text-gray-500">
-<span>Original Amount</span>
-<span id="summary-amount" class="font-semibold text-gray-900">0.00 ETB</span>
-</div>
-<div class="flex justify-between text-gray-500">
-<span>Service Fee</span>
-<span id="summary-fee" class="font-semibold text-gray-900">0.00 ETB</span>
-</div>
-<div class="flex justify-between text-gray-500">
-<span>Payment Method</span>
-<span class="font-semibold telebirr-text-green">telebirr Balance</span>
-</div>
-<div class="flex justify-between text-gray-500">
-<span>Note</span>
-<span id="summary-note" class="font-semibold text-gray-900">Taxi</span>
-</div>
-</div>
-</div>
-<button onclick="showPinModal()" class="w-full telebirr-green text-white font-medium py-3.5 rounded-xl hover:opacity-90 active:scale-95 transition-all text-sm">Send</button>
-</div>
-<!-- TRANSACTION PIN CONFIRM MODAL -->
-<div id="modal-tx-pin" class="hidden absolute inset-0 bg-black/50 z-50 flex items-end justify-center">
-<div class="bg-white w-full rounded-t-3xl p-6">
-<div class="w-12 h-1 bg-gray-300 rounded-full mx-auto mb-4"></div>
-<h3 class="text-center text-sm font-semibold text-gray-600">Enter PIN</h3>
-<div id="pin-display-total" class="text-center text-xl font-bold text-gray-900 my-3">0.00 ETB</div>
-<div class="flex justify-center gap-3 mb-6">
-<span class="w-3.5 h-3.5 rounded-full border border-gray-300 bg-gray-200"></span>
-<span class="w-3.5 h-3.5 rounded-full border border-gray-300 bg-gray-200"></span>
-<span class="w-3.5 h-3.5 rounded-full border border-gray-300 bg-gray-200"></span>
-<span class="w-3.5 h-3.5 rounded-full border border-gray-300 bg-gray-200"></span>
-<span class="w-3.5 h-3.5 rounded-full border border-gray-300 bg-gray-200"></span>
-<span class="w-3.5 h-3.5 rounded-full border border-gray-300 bg-gray-200"></span>
-</div>
-<div class="grid grid-cols-3 gap-2 bg-gray-50 p-2 rounded-xl">
-<button onclick="executeTransfer()" class="btn-key py-3.5 rounded-lg text-lg">1</button>
-<button onclick="executeTransfer()" class="btn-key py-3.5 rounded-lg text-lg">2</button>
-<button onclick="executeTransfer()" class="btn-key py-3.5 rounded-lg text-lg">3</button>
-<button onclick="executeTransfer()" class="btn-key py-3.5 rounded-lg text-lg">4</button>
-<button onclick="executeTransfer()" class="btn-key py-3.5 rounded-lg text-lg">5</button>
-<button onclick="executeTransfer()" class="btn-key py-3.5 rounded-lg text-lg">6</button>
-<button onclick="executeTransfer()" class="btn-key py-3.5 rounded-lg text-lg">7</button>
-<button onclick="executeTransfer()" class="btn-key py-3.5 rounded-lg text-lg">8</button>
-<button onclick="executeTransfer()" class="btn-key py-3.5 rounded-lg text-lg">9</button>
-<button onclick="closePinModal()" class="text-xs text-red-500 font-semibold">✕</button>
-<button onclick="executeTransfer()" class="btn-key py-3.5 rounded-lg text-lg">0</button>
-<button onclick="executeTransfer()" class="btn-key py-3.5 rounded-lg text-lg">✓</button>
-</div>
-</div>
-</div>
-</div>
-<!-- SCREEN 7: PROCESSING LOADER -->
-<div id="screen-processing" class="screen pt-11 items-center justify-center bg-gray-900/60">
-<div class="bg-white p-6 rounded-2xl shadow-xl flex flex-col items-center">
-<div class="w-12 h-12 rounded-full border-4 border-t-[#2BB673] border-gray-200 animate-spin mb-4"></div>
-<p class="text-sm font-semibold text-gray-700">Processing transaction...</p>
-</div>
-</div>
-<!-- SCREEN 8: SUCCESS RECEIPT -->
-<div id="screen-receipt" class="screen pt-11 bg-white">
-<div class="p-4 flex justify-between items-center border-b border-gray-100">
-<button onclick="goToScreen('screen-dashboard')" class="text-xs font-semibold telebirr-text-green">Done</button>
-<span class="font-bold text-sm text-gray-800">Transaction Status</span>
-<button onclick="openReceiptLink()" class="text-xs font-semibold telebirr-text-blue">Share</button>
-</div>
-<div class="p-6 flex-1 flex flex-col">
-<div class="text-center mb-6">
-<div class="w-12 h-12 rounded-full telebirr-green text-white text-xl flex items-center justify-center mx-auto mb-3">✓</div>
-<div class="text-sm font-bold telebirr-text-green mb-1">Successful</div>
-<div class="text-2xl font-extrabold text-gray-900">-<span id="receipt-total">0.00</span> <span class="text-xs font-semibold text-gray-500">ETB</span></div>
-</div>
-<div class="bg-gray-50 rounded-xl p-4 space-y-3 text-xs mb-6 border border-gray-100">
-<div class="flex justify-between">
-<span class="text-gray-500">Transaction Time:</span>
-<span id="receipt-time" class="font-semibold text-gray-800">2026/12/19 07:22:19</span>
-</div>
-<div class="flex justify-between">
-<span class="text-gray-500">Transaction Type:</span>
-<span class="font-semibold text-gray-800">Transfer Money</span>
-</div>
-<div class="flex justify-between">
-<span class="text-gray-500">Transaction To:</span>
-<span id="receipt-to-name" class="font-semibold text-gray-800">-</span>
-</div>
-<div class="flex justify-between">
-<span class="text-gray-500">Transaction Number:</span>
-<span id="receipt-ref" class="font-semibold text-gray-800">DLJ5RI218T</span>
-</div>
-<div class="flex justify-between">
-<span class="text-gray-500">Service Fee:</span>
-<span id="receipt-fee" class="font-semibold text-gray-800">-0.00 ETB</span>
-</div>
-<div class="flex justify-between">
-<span class="text-gray-500">Note:</span>
-<span id="receipt-note" class="font-semibold text-gray-800">Taxi</span>
-</div>
-</div>
-<div class="mt-auto flex flex-col gap-3">
-<button onclick="openReceiptLink()" class="w-full border border-gray-300 py-3.5 rounded-xl font-medium text-xs text-gray-700 flex items-center justify-center gap-2 hover:bg-gray-50">
-📄 View / Download PDF Receipt
-</button>
-<button onclick="goToScreen('screen-dashboard')" class="w-full telebirr-green text-white font-medium py-3.5 rounded-xl text-sm text-center">
-Finished
-</button>
-</div>
-</div>
-</div>
-<!-- SCREEN 9: PDF / WEB RECEIPT PREVIEW -->
-<div id="screen-pdf-view" class="screen pt-11 bg-gray-100">
-<div class="p-4 bg-white border-b border-gray-200 flex items-center justify-between">
-<button onclick="goToScreen('screen-receipt')" class="text-gray-600 text-sm">← Back</button>
-<span class="font-bold text-xs text-gray-500">transactioninfo.ethiotelecom.et</span>
-<button onclick="downloadPdfAlert()" class="text-[#0071BC] font-semibold text-xs">Download</button>
-</div>
-<div class="p-4 flex-1 overflow-y-auto">
-<div class="bg-white p-4 shadow-md rounded border border-gray-200 text-[10px] text-gray-700">
-<div class="flex justify-between items-start border-b border-gray-200 pb-2 mb-3">
-<div>
-<div class="font-bold text-xs telebirr-text-green">ethio telecom</div>
-<div class="text-[8px] text-gray-400">telebirr Share Company</div>
-</div>
-<div class="text-right text-[8px] text-gray-500">
-<div>TIN No: 0000030603</div>
-<div>VAT Reg: 012700</div>
-<div>Addis Ababa, Ethiopia</div>
-</div>
-</div>
-<h4 class="text-center font-bold text-[10px] bg-green-50 py-1 mb-3 telebirr-text-green">telebirr Transaction Information</h4>
-<div class="space-y-1.5 mb-4">
-<div class="flex justify-between"><span>Payer Name:</span><span class="font-semibold">Abebe</span></div>
-<div class="flex justify-between"><span>Payer telebirr No:</span><span class="font-semibold">25190097</span></div>
-<div class="flex justify-between"><span>Credited Party:</span><span id="pdf-cred-name" class="font-semibold">-</span></div>
-<div class="flex justify-between"><span>Credited telebirr No:</span><span id="pdf-cred-phone" class="font-semibold">2519-</span></div>
-<div class="flex justify-between"><span>Transaction Status:</span><span class="font-semibold text-green-600">Completed</span></div>
-</div>
-<table class="w-full text-left border-collapse border border-gray-200 mb-4 text-[9px]">
-<thead>
-<tr class="bg-gray-100 font-semibold">
-<th class="border border-gray-200 p-1">Invoice No.</th>
-<th class="border border-gray-200 p-1">Payment Date</th>
-<th class="border border-gray-200 p-1">Settled Amount</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td id="pdf-tbl-ref" class="border border-gray-200 p-1">DLJ5RI218T</td>
-<td id="pdf-tbl-date" class="border border-gray-200 p-1">19-12-2026 07:22:19</td>
-<td id="pdf-tbl-amt" class="border border-gray-200 p-1">0.00 Birr</td>
-</tr>
-<tr class="bg-gray-50">
-<td colspan="2" class="border border-gray-200 p-1 text-right font-semibold">Service Fee:</td>
-<td id="pdf-tbl-fee" class="border border-gray-200 p-1 font-semibold">0.00 Birr</td>
-</tr>
-<tr class="font-bold">
-<td colspan="2" class="border border-gray-200 p-1 text-right text-gray-900">Total Paid Amount:</td>
-<td id="pdf-tbl-total" class="border border-gray-200 p-1 text-gray-900">0.00 Birr</td>
-</tr>
-</tbody>
-</table>
-<div class="border-t border-gray-200 pt-2 text-center">
-<div class="font-bold mb-1">Verification URL Link:</div>
-<div id="pdf-url-link" class="text-[8px] text-blue-600 break-all select-all font-mono"></div>
-<div class="text-[8px] text-gray-400 mt-2">Scan QR to verify on telebirr SuperApp</div>
-</div>
-</div>
-</div>
-<div class="p-4 bg-white border-t border-gray-200">
-<button onclick="downloadPdfAlert()" class="w-full telebirr-blue text-white py-3 rounded-xl text-xs font-semibold text-center">
-Download PDF Document
-</button>
-</div>
-</div>
-</div>
-<script>
-let currentRecipientName = "";
-let currentRecipientPhone = "";
-let randomRefNumber = "";
-let transactionLink = "";
-let currentFee = 0;
-let currentAmount = 0;
-let currentTotal = 0;
-function calculateFee(amount) {
-if (amount <= 0) return 0;
-if (amount <= 50) return 0.50;
-if (amount <= 100) return 1.00;
-if (amount <= 500) return 2.50;
-if (amount <= 1000) return 5.00;
-return Math.min(10.00, +(amount * 0.01).toFixed(2));
-}
-function goToScreen(screenId) {
-document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-document.getElementById(screenId).classList.add('active');
-}
-function handlePhoneEntered() {
-const phoneInput = document.getElementById('recipient-phone').value.trim();
-if (!phoneInput) {
-alert("Please enter a mobile number");
-return;
-}
-currentRecipientPhone = phoneInput;
-document.getElementById('display-entered-phone').innerText = phoneInput;
-document.getElementById('recipient-name').value = "";
-document.getElementById('modal-name').classList.remove('hidden');
-}
-function closeNameModal() {
-document.getElementById('modal-name').classList.add('hidden');
-}
-function confirmRecipientName() {
-const nameInput = document.getElementById('recipient-name').value.trim();
-if (!nameInput) {
-alert("Please enter recipient name");
-return;
-}
-currentRecipientName = nameInput;
-closeNameModal();
-proceedToAmountScreen();
-}
-function proceedToAmountScreen() {
-document.getElementById('detail-recipient-name').innerText = currentRecipientName;
-document.getElementById('detail-recipient-phone').innerText = +251 ${currentRecipientPhone};
-document.getElementById('transfer-amount').value = "";
-document.getElementById('fee-preview-text').innerText = "Estimated fee: 0.00 ETB";
-goToScreen('screen-amount');
-}
-function updateFeeDisplay() {
-const amt = parseFloat(document.getElementById('transfer-amount').value) || 0;
-const fee = calculateFee(amt);
-document.getElementById('fee-preview-text').innerText = Estimated fee: ${fee.toFixed(2)} ETB;
-}
-function showConfirmationSheet() {
-const amt = parseFloat(document.getElementById('transfer-amount').value) || 0;
-if (amt <= 0) {
-alert("Please enter a valid amount");
-return;
-}
-currentAmount = amt;
-currentFee = calculateFee(amt);
-currentTotal = currentAmount + currentFee;
-document.getElementById('summary-name').innerText = currentRecipientName;
-document.getElementById('summary-amount').innerText = ${currentAmount.toFixed(2)} ETB;
-document.getElementById('summary-fee').innerText = ${currentFee.toFixed(2)} ETB;
-document.getElementById('summary-total').innerText = currentTotal.toFixed(2);
-document.getElementById('summary-note').innerText = document.getElementById('transfer-note').value || "None";
-goToScreen('screen-confirm');
-}
-function showPinModal() {
-document.getElementById('pin-display-total').innerText = ${currentTotal.toFixed(2)} ETB;
-document.getElementById('modal-tx-pin').classList.remove('hidden');
-}
-function closePinModal() {
-document.getElementById('modal-tx-pin').classList.add('hidden');
-}
-function executeTransfer() {
-closePinModal();
-goToScreen('screen-processing');
-const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-let refBody = "";
-for (let i = 0; i < 8; i++) {
-refBody += chars.charAt(Math.floor(Math.random() * chars.length));
-}
-randomRefNumber = "DL" + refBody;
-transactionLink = [https://transactioninfo.ethiotelecom.et/receipt/$](https://transactioninfo.ethiotelecom.et/receipt/$){randomRefNumber};
-setTimeout(() => {
-document.getElementById('receipt-total').innerText = currentTotal.toFixed(2);
-document.getElementById('receipt-ref').innerText = randomRefNumber;
-document.getElementById('receipt-to-name').innerText = currentRecipientName;
-document.getElementById('receipt-fee').innerText = -${currentFee.toFixed(2)} ETB;
-document.getElementById('receipt-note').innerText = document.getElementById('transfer-note').value || "None";
-const now = new Date();
-const formattedTime = now.getFullYear() + '/' +
-String(now.getMonth() + 1).padStart(2, '0') + '/' +
-String(now.getDate()).padStart(2, '0') + ' ' +
-String(now.getHours()).padStart(2, '0') + ':' +
-String(now.getMinutes()).padStart(2, '0') + ':' +
-String(now.getSeconds()).padStart(2, '0');
-document.getElementById('receipt-time').innerText = formattedTime;
-document.getElementById('pdf-cred-name').innerText = currentRecipientName;
-document.getElementById('pdf-cred-phone').innerText = 2519****${currentRecipientPhone.slice(-4)};
-document.getElementById('pdf-tbl-ref').innerText = randomRefNumber;
-document.getElementById('pdf-tbl-date').innerText = formattedTime;
-document.getElementById('pdf-tbl-amt').innerText = ${currentAmount.toFixed(2)} Birr;
-document.getElementById('pdf-tbl-fee').innerText = ${currentFee.toFixed(2)} Birr;
-document.getElementById('pdf-tbl-total').innerText = ${currentTotal.toFixed(2)} Birr;
-document.getElementById('pdf-url-link').innerText = transactionLink;
-const recentTxContainer = document.getElementById('dashboard-recent-tx');
-recentTxContainer.innerHTML = <div class="flex justify-between py-2 border-b border-gray-50"> <div> <div class="font-semibold text-gray-800">${currentRecipientName}</div> <div class="text-[9px] text-gray-400">Ref: ${randomRefNumber}</div> </div> <span class="font-semibold text-red-600">-${currentTotal.toFixed(2)} ETB</span> </div>;
-goToScreen('screen-receipt');
-}, 1500);
-}
-function openReceiptLink() {
-goToScreen('screen-pdf-view');
-}
-function downloadPdfAlert() {
-alert(Downloaded PDF successfully!\nFilename: telebirr_receipt_${randomRefNumber}.pdf\nVerification link: ${transactionLink});
-}
-</script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PocketPay Demo — Mobile Wallet UI Prototype</title>
+  <style>
+    :root {
+      --brand: #0f766e;
+      --brand-dark: #115e59;
+      --brand-light: #ccfbf1;
+      --accent: #2563eb;
+      --danger: #dc2626;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --warn-border: #fcd34d;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Mobile-first full-bleed app shell */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      min-height: 100dvh;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* On larger screens, frame it neatly as a centered mobile viewport */
+    @media (min-width: 520px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 16px;
+      }
+
+      .app-shell {
+        max-width: 420px;
+        min-height: 760px;
+        height: min(840px, calc(100dvh - 48px));
+        border-radius: 28px;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border);
+      }
+    }
+
+    /* Persistent demo notice banner */
+    .demo-banner {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-bottom: 1px solid var(--warn-border);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-align: center;
+      padding: 8px 12px;
+      flex-shrink: 0;
+      z-index: 40;
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      position: relative;
+      overflow-y: auto;
+      background: var(--surface);
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .screen-muted {
+      background: #f8fafc;
+    }
+
+    /* Top app bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topbar h1, .topbar h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 18px;
+      line-height: 1;
+      padding: 6px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .icon-btn:active {
+      background: var(--bg);
+    }
+
+    .text-btn {
+      background: transparent;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 4px;
+      cursor: pointer;
+      color: var(--brand);
+    }
+
+    .text-btn.accent {
+      color: var(--accent);
+    }
+
+    .content {
+      padding: 18px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 16px;
+    }
+
+    .content-spaced {
+      justify-content: space-between;
+    }
+
+    /* Dashboard header & balance card */
+    .hero-card {
+      background: linear-gradient(135deg, var(--brand), var(--brand-dark));
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 10px 24px rgba(15, 118, 110, 0.22);
+    }
+
+    .hero-label {
+      font-size: 12px;
+      opacity: 0.85;
+      margin-bottom: 6px;
+    }
+
+    .hero-balance {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0 0 14px;
+    }
+
+    .hero-balance span {
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
+    .hero-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      opacity: 0.9;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      padding-top: 10px;
+    }
+
+    /* Quick actions */
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      margin: 0 0 10px;
+    }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .action-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 14px 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .action-tile:active {
+      transform: scale(0.97);
+    }
+
+    .action-tile.primary {
+      border-color: var(--brand);
+      background: #f0fdfa;
+      color: var(--brand-dark);
+    }
+
+    .action-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .action-tile.primary .action-icon {
+      background: var(--brand-light);
+      color: var(--brand-dark);
+    }
+
+    /* Transaction list */
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tx-empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 20px 12px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+
+    .tx-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .tx-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .tx-amount {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--danger);
+      white-space: nowrap;
+    }
+
+    /* Forms */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      padding: 0 12px;
+      background: #f8fafc;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .input-wrap:focus-within {
+      border-color: var(--brand);
+      background: var(--surface);
+    }
+
+    .input-prefix, .input-suffix {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="number"] {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 13px 0;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      outline: none;
+    }
+
+    input.amount-input {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .field-error {
+      font-size: 12px;
+      color: var(--danger);
+      min-height: 16px;
+    }
+
+    .helper-text {
+      font-size: 12px;
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.12s ease, transform 0.12s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: #ffffff;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: #334155;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    /* Cards & summary rows */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .card-soft {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .summary-header {
+      text-align: center;
+      padding-bottom: 16px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .summary-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 6px;
+    }
+
+    .summary-total {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .summary-total span {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .detail-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .detail-row span:first-child {
+      color: var(--muted);
+    }
+
+    .detail-row strong {
+      color: var(--text);
+      text-align: right;
+      word-break: break-word;
+    }
+
+    .detail-row strong.brand {
+      color: var(--brand);
+    }
+
+    /* Bottom sheet modals */
+    .modal-backdrop {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 50;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      background: var(--surface);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      padding: 12px 20px calc(20px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sheet-handle {
+      width: 44px;
+      height: 4px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      margin: 0 auto;
+    }
+
+    .sheet h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .sheet p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* PIN dots & keypad */
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 4px 0;
+    }
+
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid #cbd5e1;
+      background: #e2e8f0;
+      transition: background 0.1s ease, border-color 0.1s ease;
+    }
+
+    .pin-dot.filled {
+      background: var(--brand);
+      border-color: var(--brand);
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #f8fafc;
+      padding: 10px;
+      border-radius: var(--radius-md);
+    }
+
+    .key-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+      padding: 14px 0;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .key-btn:active {
+      background: var(--bg);
+    }
+
+    .key-btn.cancel {
+      color: var(--danger);
+      font-size: 14px;
+    }
+
+    .key-btn.confirm {
+      background: var(--brand);
+      color: #ffffff;
+      border-color: var(--brand);
+      font-size: 16px;
+    }
+
+    /* Processing loader */
+    .loader-wrap {
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.55);
+    }
+
+    .loader-card {
+      background: var(--surface);
+      padding: 24px 28px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid var(--border);
+      border-top-color: var(--brand);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Receipt & watermark */
+    .watermarked {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .watermark-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      user-select: none;
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: rgba(220, 38, 38, 0.14);
+      transform: rotate(-28deg);
+      text-transform: uppercase;
+      z-index: 2;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .status-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--brand);
+      color: #ffffff;
+      font-size: 24px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 10px;
+    }
+
+    .pill-demo {
+      display: inline-block;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .receipt-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      margin: 12px 0;
+    }
+
+    .receipt-table th,
+    .receipt-table td {
+      border: 1px solid var(--border);
+      padding: 7px 6px;
+      text-align: left;
+    }
+
+    .receipt-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+    }
+
+    .receipt-table tr.total td {
+      font-weight: 800;
+      background: #f8fafc;
+    }
+
+    .mono-link {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      color: var(--accent);
+      word-break: break-all;
+      background: #eff6ff;
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+
+    .muted-note {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="demo-banner">UI Prototype Only &bull; Fictional Demo &bull; No Real Money</div>
+
+    <!-- SCREEN 1: DASHBOARD -->
+    <section id="screen-dashboard" class="screen active">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1>PocketPay <span class="pill-demo">Demo</span></h1>
+        </div>
+        <span style="font-size:12px;color:#64748b;font-weight:600;">Sample User</span>
+      </header>
+
+      <div class="content">
+        <div class="hero-card">
+          <div class="hero-label">Simulated Wallet Balance</div>
+          <div class="hero-balance"><span id="balance-value" style="font-size:28px;opacity:1;">1,250.00</span> <span>DEMO</span></div>
+          <div class="hero-meta">
+            <span>Account: DEMO-0001</span>
+            <span>Prototype Mode</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-title">Quick Actions</div>
+          <div class="actions-grid">
+            <button type="button" class="action-tile primary" onclick="goToScreen('screen-send-flow')">
+              <span class="action-icon">&#8594;</span>
+              <span>Send</span>
+            </button>
+            <button type="button" class="action-tile" onclick="showToast('Request flow is not part of this UI demo.')">
+              <span class="action-icon">&#8595;</span>
+              <span>Request</span>
+            </button>
+            <button type="button" class="action-tile" onclick="resetDemo()">
+              <span class="action-icon">&#8635;</span>
+              <span>Reset</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-title">Simulated Transactions</div>
+          <div id="dashboard-recent-tx" class="tx-list">
+            <div class="tx-empty">No demo transactions yet. Tap <strong>Send</strong> to try the flow.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: RECIPIENT ID FLOW -->
+    <section id="screen-send-flow" class="screen">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn" aria-label="Back" onclick="goToScreen('screen-dashboard')">&#8592;</button>
+          <h2>Send Demo Credits</h2>
+        </div>
+        <span class="pill-demo">Demo</span>
+      </header>
+
+      <div class="content content-spaced">
+        <div class="field">
+          <label for="recipient-id">Recipient Handle or Sample Phone</label>
+          <div class="input-wrap">
+            <span class="input-prefix">@</span>
+            <input type="text" id="recipient-id" placeholder="e.g. alex.demo" autocomplete="off" />
+          </div>
+          <div id="error-recipient-id" class="field-error"></div>
+        </div>
+
+        <button type="button" class="btn btn-primary" onclick="handleRecipientEntered()">Next</button>
+      </div>
+
+      <!-- MODAL: ENTER RECIPIENT DISPLAY NAME -->
+      <div id="modal-name" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-name-title">
+        <div class="sheet">
+          <div class="sheet-handle"></div>
+          <h3 id="modal-name-title">Recipient Display Name</h3>
+          <p>Enter a fictional name for <strong id="display-entered-id"></strong>:</p>
+          <div class="field">
+            <div class="input-wrap">
+              <input type="text" id="recipient-name" placeholder="e.g. Alex Rivera" autocomplete="off" />
+            </div>
+            <div id="error-recipient-name" class="field-error"></div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary" onclick="closeNameModal()">Cancel</button>
+            <button type="button" class="btn btn-primary" onclick="confirmRecipientName()">Continue</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: AMOUNT & NOTE ENTRY -->
+    <section id="screen-amount" class="screen">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn" aria-label="Back" onclick="goToScreen('screen-send-flow')">&#8592;</button>
+          <h2>Enter Amount</h2>
+        </div>
+        <span class="pill-demo">Demo</span>
+      </header>
+
+      <div class="content content-spaced">
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card-soft">
+            <div style="font-size:11px;color:#64748b;margin-bottom:2px;">Simulated Recipient</div>
+            <div id="detail-recipient-name" style="font-size:15px;font-weight:700;">-</div>
+            <div id="detail-recipient-id" style="font-size:12px;color:#64748b;">@-</div>
+          </div>
+
+          <div class="field">
+            <label for="transfer-amount">Amount (DEMO Credits)</label>
+            <div class="input-wrap">
+              <input type="number" id="transfer-amount" class="amount-input" min="0" step="0.01" inputmode="decimal" placeholder="0.00" oninput="updateFeeDisplay()" />
+              <span class="input-suffix">DEMO</span>
+            </div>
+            <div id="fee-preview-text" class="helper-text">Simulated fee: 0.00 DEMO</div>
+            <div id="error-amount" class="field-error"></div>
+          </div>
+
+          <div class="field">
+            <label for="transfer-note">Note (Optional)</label>
+            <div class="input-wrap">
+              <input type="text" id="transfer-note" value="Sample transfer" placeholder="Add a note" />
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary" onclick="showConfirmationSheet()">Review Transfer</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: CONFIRMATION -->
+    <section id="screen-confirm" class="screen screen-muted">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn" aria-label="Back" onclick="goToScreen('screen-amount')">&#8592;</button>
+          <h2>Confirm Demo Transfer</h2>
+        </div>
+        <span class="pill-demo">Demo</span>
+      </header>
+
+      <div class="content content-spaced">
+        <div class="card">
+          <div class="summary-header">
+            <p class="summary-sub">Send simulated credits to <strong id="summary-name">-</strong></p>
+            <div class="summary-total"><span id="summary-total" style="font-size:28px;color:#0f172a;">0.00</span> <span>DEMO</span></div>
+          </div>
+
+          <div class="detail-list">
+            <div class="detail-row">
+              <span>Transfer Amount</span>
+              <strong id="summary-amount">0.00 DEMO</strong>
+            </div>
+            <div class="detail-row">
+              <span>Simulated Fee</span>
+              <strong id="summary-fee">0.00 DEMO</strong>
+            </div>
+            <div class="detail-row">
+              <span>Source</span>
+              <strong class="brand">PocketPay Demo Balance</strong>
+            </div>
+            <div class="detail-row">
+              <span>Note</span>
+              <strong id="summary-note">Sample transfer</strong>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary" onclick="showPinModal()">Simulate Send</button>
+      </div>
+
+      <!-- MOCK PIN MODAL -->
+      <div id="modal-tx-pin" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-pin-title">
+        <div class="sheet">
+          <div class="sheet-handle"></div>
+          <h3 id="modal-pin-title" style="text-align:center;">Mock PIN Prompt (Any 4+ digits)</h3>
+          <div id="pin-display-total" style="text-align:center;font-size:20px;font-weight:800;">0.00 DEMO</div>
+          <div class="pin-dots" aria-hidden="true">
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+          </div>
+          <div class="keypad">
+            <button type="button" class="key-btn" onclick="pressPinKey('1')">1</button>
+            <button type="button" class="key-btn" onclick="pressPinKey('2')">2</button>
+            <button type="button" class="key-btn" onclick="pressPinKey('3')">3</button>
+            <button type="button" class="key-btn" onclick="pressPinKey('4')">4</button>
+            <button type="button" class="key-btn" onclick="pressPinKey('5')">5</button>
+            <button type="button" class="key-btn" onclick="pressPinKey('6')">6</button>
+            <button type="button" class="key-btn" onclick="pressPinKey('7')">7</button>
+            <button type="button" class="key-btn" onclick="pressPinKey('8')">8</button>
+            <button type="button" class="key-btn" onclick="pressPinKey('9')">9</button>
+            <button type="button" class="key-btn cancel" onclick="closePinModal()">Cancel</button>
+            <button type="button" class="key-btn" onclick="pressPinKey('0')">0</button>
+            <button type="button" class="key-btn confirm" onclick="executeTransfer()">OK</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 5: PROCESSING -->
+    <section id="screen-processing" class="screen loader-wrap">
+      <div class="loader-card">
+        <div class="spinner"></div>
+        <div style="font-size:14px;font-weight:600;color:#334155;">Simulating transfer...</div>
+      </div>
+    </section>
+
+    <!-- SCREEN 6: DEMO RECEIPT -->
+    <section id="screen-receipt" class="screen watermarked">
+      <div class="watermark-text">DEMO<br />NOT A REAL RECEIPT</div>
+
+      <header class="topbar">
+        <button type="button" class="text-btn" onclick="goToScreen('screen-dashboard')">Done</button>
+        <h2>Demo Summary</h2>
+        <button type="button" class="text-btn accent" onclick="openReceiptPreview()">Preview</button>
+      </header>
+
+      <div class="content content-spaced" style="position:relative;z-index:3;">
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div style="text-align:center;padding:8px 0;">
+            <div class="status-badge">&#10003;</div>
+            <div style="font-size:13px;font-weight:700;color:var(--brand);margin-bottom:4px;">Simulation Complete</div>
+            <div style="font-size:26px;font-weight:800;">-<span id="receipt-total">0.00</span> <span style="font-size:13px;color:#64748b;">DEMO</span></div>
+          </div>
+
+          <div class="card-soft">
+            <div class="detail-list">
+              <div class="detail-row">
+                <span>Timestamp</span>
+                <strong id="receipt-time">-</strong>
+              </div>
+              <div class="detail-row">
+                <span>Type</span>
+                <strong>Simulated Transfer</strong>
+              </div>
+              <div class="detail-row">
+                <span>Recipient</span>
+                <strong id="receipt-to-name">-</strong>
+              </div>
+              <div class="detail-row">
+                <span>Demo Ref</span>
+                <strong id="receipt-ref">-</strong>
+              </div>
+              <div class="detail-row">
+                <span>Simulated Fee</span>
+                <strong id="receipt-fee">0.00 DEMO</strong>
+              </div>
+              <div class="detail-row">
+                <span>Note</span>
+                <strong id="receipt-note">-</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-stack">
+          <button type="button" class="btn btn-outline" onclick="openReceiptPreview()">View Printable Demo Summary</button>
+          <button type="button" class="btn btn-primary" onclick="goToScreen('screen-dashboard')">Back to Dashboard</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 7: PRINTABLE DEMO PREVIEW -->
+    <section id="screen-preview" class="screen screen-muted">
+      <header class="topbar">
+        <button type="button" class="text-btn" style="color:#475569;" onclick="goToScreen('screen-receipt')">&#8592; Back</button>
+        <span style="font-size:12px;font-weight:700;color:#64748b;">demo.example.local</span>
+        <button type="button" class="text-btn accent" onclick="window.print()">Print</button>
+      </header>
+
+      <div class="content content-spaced">
+        <div class="card watermarked">
+          <div class="watermark-text">SAMPLE ONLY<br />VOID</div>
+
+          <div style="position:relative;z-index:3;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:10px;">
+              <div>
+                <div style="font-weight:800;font-size:14px;color:var(--brand);">PocketPay Demo</div>
+                <div style="font-size:10px;color:#64748b;">Fictional UI Prototype</div>
+              </div>
+              <div style="text-align:right;font-size:10px;color:#64748b;">
+                <div>Sample ID: DEMO-000</div>
+                <div>No Legal Value</div>
+              </div>
+            </div>
+
+            <div class="detail-list" style="font-size:11px;">
+              <div class="detail-row"><span>Sender (Mock):</span><strong>Sample User</strong></div>
+              <div class="detail-row"><span>Recipient (Mock):</span><strong id="pdf-cred-name">-</strong></div>
+              <div class="detail-row"><span>Recipient Handle:</span><strong id="pdf-cred-id">-</strong></div>
+              <div class="detail-row"><span>Status:</span><strong class="brand">Simulated</strong></div>
+            </div>
+
+            <table class="receipt-table">
+              <thead>
+                <tr>
+                  <th>Demo Ref</th>
+                  <th>Date</th>
+                  <th>Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td id="pdf-tbl-ref">-</td>
+                  <td id="pdf-tbl-date">-</td>
+                  <td id="pdf-tbl-amt">0.00 DEMO</td>
+                </tr>
+                <tr>
+                  <td colspan="2" style="text-align:right;font-weight:600;">Simulated Fee</td>
+                  <td id="pdf-tbl-fee">0.00 DEMO</td>
+                </tr>
+                <tr class="total">
+                  <td colspan="2" style="text-align:right;">Total Simulated</td>
+                  <td id="pdf-tbl-total">0.00 DEMO</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div style="text-align:center;margin-top:10px;">
+              <div style="font-size:11px;font-weight:700;margin-bottom:4px;">Mock Reference URL</div>
+              <div id="pdf-url-link" class="mono-link">-</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-stack">
+          <button type="button" class="btn btn-accent" onclick="window.print()">Print / Save Demo Copy</button>
+          <p class="muted-note">This screen is a fictional prototype and does not represent a real payment.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const INITIAL_BALANCE = 1250.00;
+    let walletBalance = INITIAL_BALANCE;
+    let transactions = [];
+    let currentRecipientName = "";
+    let currentRecipientId = "";
+    let randomRefNumber = "";
+    let demoLink = "";
+    let currentFee = 0;
+    let currentAmount = 0;
+    let currentTotal = 0;
+    let pinBuffer = "";
+
+    function calculateFee(amount) {
+      if (amount <= 0) return 0;
+      if (amount <= 50) return 0.50;
+      if (amount <= 100) return 1.00;
+      if (amount <= 500) return 2.50;
+      if (amount <= 1000) return 5.00;
+      return Math.min(10.00, Number((amount * 0.01).toFixed(2)));
+    }
+
+    function formatMoney(value) {
+      return Number(value).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, function (ch) {
+        return {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        }[ch];
+      });
+    }
+
+    function goToScreen(screenId) {
+      document.querySelectorAll(".screen").forEach(function (screen) {
+        screen.classList.remove("active");
+      });
+      document.getElementById(screenId).classList.add("active");
+    }
+
+    function showToast(message) {
+      window.alert(message);
+    }
+
+    function renderDashboard() {
+      document.getElementById("balance-value").textContent = formatMoney(walletBalance);
+      const container = document.getElementById("dashboard-recent-tx");
+
+      if (transactions.length === 0) {
+        container.innerHTML = '<div class="tx-empty">No demo transactions yet. Tap <strong>Send</strong> to try the flow.</div>';
+        return;
+      }
+
+      container.innerHTML = transactions.map(function (tx) {
+        return (
+          '<div class="tx-item">' +
+            '<div>' +
+              '<div class="tx-name">' + escapeHtml(tx.name) + '</div>' +
+              '<div class="tx-sub">Ref: ' + escapeHtml(tx.ref) + ' &bull; ' + escapeHtml(tx.time) + '</div>' +
+            '</div>' +
+            '<div class="tx-amount">-' + formatMoney(tx.total) + ' DEMO</div>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    function resetDemo() {
+      walletBalance = INITIAL_BALANCE;
+      transactions = [];
+      document.getElementById("recipient-id").value = "";
+      document.getElementById("recipient-name").value = "";
+      document.getElementById("transfer-amount").value = "";
+      document.getElementById("transfer-note").value = "Sample transfer";
+      renderDashboard();
+    }
+
+    function handleRecipientEntered() {
+      const input = document.getElementById("recipient-id").value.trim();
+      const error = document.getElementById("error-recipient-id");
+
+      if (!input) {
+        error.textContent = "Please enter a sample recipient handle.";
+        return;
+      }
+
+      error.textContent = "";
+      currentRecipientId = input.replace(/^@+/, "");
+      document.getElementById("display-entered-id").textContent = "@" + currentRecipientId;
+      document.getElementById("recipient-name").value = "";
+      document.getElementById("error-recipient-name").textContent = "";
+      document.getElementById("modal-name").classList.add("open");
+    }
+
+    function closeNameModal() {
+      document.getElementById("modal-name").classList.remove("open");
+    }
+
+    function confirmRecipientName() {
+      const nameInput = document.getElementById("recipient-name").value.trim();
+      const error = document.getElementById("error-recipient-name");
+
+      if (!nameInput) {
+        error.textContent = "Please enter a fictional display name.";
+        return;
+      }
+
+      error.textContent = "";
+      currentRecipientName = nameInput;
+      closeNameModal();
+
+      document.getElementById("detail-recipient-name").textContent = currentRecipientName;
+      document.getElementById("detail-recipient-id").textContent = "@" + currentRecipientId;
+      document.getElementById("transfer-amount").value = "";
+      document.getElementById("error-amount").textContent = "";
+      document.getElementById("fee-preview-text").textContent = "Simulated fee: 0.00 DEMO";
+      goToScreen("screen-amount");
+    }
+
+    function updateFeeDisplay() {
+      const amt = parseFloat(document.getElementById("transfer-amount").value) || 0;
+      const fee = calculateFee(amt);
+      document.getElementById("fee-preview-text").textContent =
+        "Simulated fee: " + formatMoney(fee) + " DEMO";
+      document.getElementById("error-amount").textContent = "";
+    }
+
+    function showConfirmationSheet() {
+      const amt = parseFloat(document.getElementById("transfer-amount").value) || 0;
+      const error = document.getElementById("error-amount");
+
+      if (amt <= 0) {
+        error.textContent = "Please enter an amount greater than 0.";
+        return;
+      }
+
+      const fee = calculateFee(amt);
+      const total = amt + fee;
+      if (total > walletBalance) {
+        error.textContent = "Insufficient simulated balance (" + formatMoney(walletBalance) + " DEMO available).";
+        return;
+      }
+
+      currentAmount = amt;
+      currentFee = fee;
+      currentTotal = total;
+
+      const note = document.getElementById("transfer-note").value.trim() || "None";
+      document.getElementById("summary-name").textContent = currentRecipientName;
+      document.getElementById("summary-amount").textContent = formatMoney(currentAmount) + " DEMO";
+      document.getElementById("summary-fee").textContent = formatMoney(currentFee) + " DEMO";
+      document.getElementById("summary-total").textContent = formatMoney(currentTotal);
+      document.getElementById("summary-note").textContent = note;
+      goToScreen("screen-confirm");
+    }
+
+    function updatePinDots() {
+      document.querySelectorAll(".pin-dot").forEach(function (dot, idx) {
+        dot.classList.toggle("filled", idx < pinBuffer.length);
+      });
+    }
+
+    function showPinModal() {
+      pinBuffer = "";
+      updatePinDots();
+      document.getElementById("pin-display-total").textContent = formatMoney(currentTotal) + " DEMO";
+      document.getElementById("modal-tx-pin").classList.add("open");
+    }
+
+    function closePinModal() {
+      document.getElementById("modal-tx-pin").classList.remove("open");
+    }
+
+    function pressPinKey(digit) {
+      if (pinBuffer.length >= 4) return;
+      pinBuffer += digit;
+      updatePinDots();
+      if (pinBuffer.length === 4) {
+        setTimeout(executeTransfer, 150);
+      }
+    }
+
+    function executeTransfer() {
+      closePinModal();
+      goToScreen("screen-processing");
+
+      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+      let refBody = "";
+      for (let i = 0; i < 8; i++) {
+        refBody += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      randomRefNumber = "DEMO-" + refBody;
+      demoLink = "https://demo.example.local/receipt/" + randomRefNumber;
+
+      setTimeout(function () {
+        const now = new Date();
+        const formattedTime =
+          now.getFullYear() + "-" +
+          String(now.getMonth() + 1).padStart(2, "0") + "-" +
+          String(now.getDate()).padStart(2, "0") + " " +
+          String(now.getHours()).padStart(2, "0") + ":" +
+          String(now.getMinutes()).padStart(2, "0") + ":" +
+          String(now.getSeconds()).padStart(2, "0");
+
+        const note = document.getElementById("transfer-note").value.trim() || "None";
+
+        walletBalance = Math.max(0, Number((walletBalance - currentTotal).toFixed(2)));
+        transactions.unshift({
+          name: currentRecipientName,
+          ref: randomRefNumber,
+          time: formattedTime,
+          total: currentTotal
+        });
+        renderDashboard();
+
+        document.getElementById("receipt-total").textContent = formatMoney(currentTotal);
+        document.getElementById("receipt-time").textContent = formattedTime;
+        document.getElementById("receipt-to-name").textContent = currentRecipientName;
+        document.getElementById("receipt-ref").textContent = randomRefNumber;
+        document.getElementById("receipt-fee").textContent = formatMoney(currentFee) + " DEMO";
+        document.getElementById("receipt-note").textContent = note;
+
+        document.getElementById("pdf-cred-name").textContent = currentRecipientName;
+        document.getElementById("pdf-cred-id").textContent = "@" + currentRecipientId;
+        document.getElementById("pdf-tbl-ref").textContent = randomRefNumber;
+        document.getElementById("pdf-tbl-date").textContent = formattedTime;
+        document.getElementById("pdf-tbl-amt").textContent = formatMoney(currentAmount) + " DEMO";
+        document.getElementById("pdf-tbl-fee").textContent = formatMoney(currentFee) + " DEMO";
+        document.getElementById("pdf-tbl-total").textContent = formatMoney(currentTotal) + " DEMO";
+        document.getElementById("pdf-url-link").textContent = demoLink;
+
+        goToScreen("screen-receipt");
+      }, 900);
+    }
+
+    function openReceiptPreview() {
+      goToScreen("screen-preview");
+    }
+
+    renderDashboard();
+  </script>
 </body>
 </html>
