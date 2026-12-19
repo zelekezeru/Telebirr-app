@@ -1,0 +1,379 @@
+-700 mb-2">Transactions</div>
+<div id="dashboard-recent-tx" class="space-y-2">
+<div class="text-gray-400 text-center py-4">No recent transactions yet</div>
+</div>
+</div>
+</div>
+</div>
+<!-- SCREEN 4: SEND MONEY FLOW -->
+<div id="screen-send-flow" class="screen pt-11">
+<div class="p-4 border-b border-gray-100 flex items-center gap-3">
+<button onclick="goToScreen('screen-dashboard')" class="text-lg">←</button>
+<h2 class="font-bold text-base text-gray-800">Send Money</h2>
+</div>
+<div class="p-5 flex-1 flex flex-col">
+<div class="mb-5">
+<label class="text-xs text-gray-500 font-medium mb-2 block">Recipient Mobile Number</label>
+<div class="flex items-center border border-gray-300 rounded-lg p-3 bg-gray-50">
+<span class="font-semibold text-gray-800 mr-2">+251</span>
+<input type="tel" id="recipient-phone" class="bg-transparent outline-none w-full font-medium text-gray-900" placeholder="Enter mobile number">
+</div>
+</div>
+<button onclick="handlePhoneEntered()" class="w-full telebirr-green text-white font-medium py-3 rounded-lg hover:opacity-90 active:scale-95 transition-all text-sm">Next</button>
+</div>
+<!-- MODAL: ENTER RECIPIENT NAME -->
+<div id="modal-name" class="hidden absolute inset-0 bg-black/50 z-50 flex items-end justify-center">
+<div class="bg-white w-full rounded-t-3xl p-6 transition-transform duration-300 transform translate-y-0">
+<div class="w-12 h-1 bg-gray-300 rounded-full mx-auto mb-4"></div>
+<h3 class="text-base font-bold text-gray-900 mb-1">Recipient Name</h3>
+<p class="text-xs text-gray-500 mb-4">Please enter the payee name for +251 <span id="display-entered-phone" class="font-semibold"></span>:</p>
+<div class="mb-4">
+<input type="text" id="recipient-name" class="w-full border border-gray-300 rounded-lg p-3 outline-none focus:border-[#2BB673] font-medium text-gray-900" placeholder="Enter full name">
+</div>
+<div class="flex gap-3">
+<button onclick="closeNameModal()" class="flex-1 bg-gray-100 text-gray-600 py-3 rounded-lg font-medium text-sm">Cancel</button>
+<button onclick="confirmRecipientName()" class="flex-1 telebirr-green text-white py-3 rounded-lg font-medium text-sm">Continue</button>
+</div>
+</div>
+</div>
+</div>
+<!-- SCREEN 5: AMOUNT & NOTE ENTRY -->
+<div id="screen-amount" class="screen pt-11">
+<div class="p-4 border-b border-gray-100 flex items-center gap-3">
+<button onclick="goToScreen('screen-send-flow')" class="text-lg">←</button>
+<h2 class="font-bold text-base text-gray-800">Send Money</h2>
+</div>
+<div class="p-5 flex-1 flex flex-col justify-between">
+<div>
+<div class="bg-gray-50 p-4 rounded-xl border border-gray-100 mb-5">
+<div class="text-xs text-gray-400">Recipient Payee</div>
+<div id="detail-recipient-name" class="font-bold text-base text-gray-800">-</div>
+<div id="detail-recipient-phone" class="text-xs text-gray-500">+251 -</div>
+</div>
+<div class="mb-4">
+<label class="text-xs text-gray-500 font-medium mb-1.5 block">Amount (ETB)</label>
+<div class="relative">
+<input type="number" id="transfer-amount" oninput="updateFeeDisplay()" class="w-full border border-gray-300 rounded-lg p-3.5 font-bold text-lg text-gray-900 outline-none focus:border-[#2BB673]" placeholder="0.00">
+<span class="absolute right-4 top-4 font-bold text-gray-400 text-sm">ETB</span>
+</div>
+<div id="fee-preview-text" class="text-[11px] telebirr-text-green mt-1 font-medium">Estimated fee: 0.00 ETB</div>
+</div>
+<div class="mb-4">
+<label class="text-xs text-gray-500 font-medium mb-1.5 block">Note (Optional)</label>
+<input type="text" id="transfer-note" value="Taxi" class="w-full border border-gray-300 rounded-lg p-3 text-sm outline-none focus:border-[#2BB673] text-gray-800" placeholder="Add notes (e.g., Taxi)">
+</div>
+</div>
+<button onclick="showConfirmationSheet()" class="w-full telebirr-green text-white font-medium py-3.5 rounded-xl hover:opacity-90 active:scale-95 transition-all text-sm mb-4">Next</button>
+</div>
+</div>
+<!-- SCREEN 6: CONFIRMATION MODAL -->
+<div id="screen-confirm" class="screen pt-11 bg-gray-50">
+<div class="p-4 border-b border-gray-100 flex items-center gap-3 bg-white">
+<button onclick="goToScreen('screen-amount')" class="text-lg">←</button>
+<h2 class="font-bold text-base text-gray-800">Confirm Payment</h2>
+</div>
+<div class="p-5 flex-1 flex flex-col justify-between">
+<div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
+<div class="text-center mb-6">
+<p class="text-xs text-gray-500 mb-1">Send Money to <span id="summary-name" class="font-semibold text-gray-800">-</span></p>
+<div class="text-2xl font-extrabold text-gray-900"><span id="summary-total">0.00</span> <span class="text-xs font-semibold text-gray-500">ETB</span></div>
+</div>
+<div class="space-y-3.5 border-t border-gray-100 pt-4 text-xs">
+<div class="flex justify-between text-gray-500">
+<span>Original Amount</span>
+<span id="summary-amount" class="font-semibold text-gray-900">0.00 ETB</span>
+</div>
+<div class="flex justify-between text-gray-500">
+<span>Service Fee</span>
+<span id="summary-fee" class="font-semibold text-gray-900">0.00 ETB</span>
+</div>
+<div class="flex justify-between text-gray-500">
+<span>Payment Method</span>
+<span class="font-semibold telebirr-text-green">telebirr Balance</span>
+</div>
+<div class="flex justify-between text-gray-500">
+<span>Note</span>
+<span id="summary-note" class="font-semibold text-gray-900">Taxi</span>
+</div>
+</div>
+</div>
+<button onclick="showPinModal()" class="w-full telebirr-green text-white font-medium py-3.5 rounded-xl hover:opacity-90 active:scale-95 transition-all text-sm">Send</button>
+</div>
+<!-- TRANSACTION PIN CONFIRM MODAL -->
+<div id="modal-tx-pin" class="hidden absolute inset-0 bg-black/50 z-50 flex items-end justify-center">
+<div class="bg-white w-full rounded-t-3xl p-6">
+<div class="w-12 h-1 bg-gray-300 rounded-full mx-auto mb-4"></div>
+<h3 class="text-center text-sm font-semibold text-gray-600">Enter PIN</h3>
+<div id="pin-display-total" class="text-center text-xl font-bold text-gray-900 my-3">0.00 ETB</div>
+<div class="flex justify-center gap-3 mb-6">
+<span class="w-3.5 h-3.5 rounded-full border border-gray-300 bg-gray-200"></span>
+<span class="w-3.5 h-3.5 rounded-full border border-gray-300 bg-gray-200"></span>
+<span class="w-3.5 h-3.5 rounded-full border border-gray-300 bg-gray-200"></span>
+<span class="w-3.5 h-3.5 rounded-full border border-gray-300 bg-gray-200"></span>
+<span class="w-3.5 h-3.5 rounded-full border border-gray-300 bg-gray-200"></span>
+<span class="w-3.5 h-3.5 rounded-full border border-gray-300 bg-gray-200"></span>
+</div>
+<div class="grid grid-cols-3 gap-2 bg-gray-50 p-2 rounded-xl">
+<button onclick="executeTransfer()" class="btn-key py-3.5 rounded-lg text-lg">1</button>
+<button onclick="executeTransfer()" class="btn-key py-3.5 rounded-lg text-lg">2</button>
+<button onclick="executeTransfer()" class="btn-key py-3.5 rounded-lg text-lg">3</button>
+<button onclick="executeTransfer()" class="btn-key py-3.5 rounded-lg text-lg">4</button>
+<button onclick="executeTransfer()" class="btn-key py-3.5 rounded-lg text-lg">5</button>
+<button onclick="executeTransfer()" class="btn-key py-3.5 rounded-lg text-lg">6</button>
+<button onclick="executeTransfer()" class="btn-key py-3.5 rounded-lg text-lg">7</button>
+<button onclick="executeTransfer()" class="btn-key py-3.5 rounded-lg text-lg">8</button>
+<button onclick="executeTransfer()" class="btn-key py-3.5 rounded-lg text-lg">9</button>
+<button onclick="closePinModal()" class="text-xs text-red-500 font-semibold">✕</button>
+<button onclick="executeTransfer()" class="btn-key py-3.5 rounded-lg text-lg">0</button>
+<button onclick="executeTransfer()" class="btn-key py-3.5 rounded-lg text-lg">✓</button>
+</div>
+</div>
+</div>
+</div>
+<!-- SCREEN 7: PROCESSING LOADER -->
+<div id="screen-processing" class="screen pt-11 items-center justify-center bg-gray-900/60">
+<div class="bg-white p-6 rounded-2xl shadow-xl flex flex-col items-center">
+<div class="w-12 h-12 rounded-full border-4 border-t-[#2BB673] border-gray-200 animate-spin mb-4"></div>
+<p class="text-sm font-semibold text-gray-700">Processing transaction...</p>
+</div>
+</div>
+<!-- SCREEN 8: SUCCESS RECEIPT -->
+<div id="screen-receipt" class="screen pt-11 bg-white">
+<div class="p-4 flex justify-between items-center border-b border-gray-100">
+<button onclick="goToScreen('screen-dashboard')" class="text-xs font-semibold telebirr-text-green">Done</button>
+<span class="font-bold text-sm text-gray-800">Transaction Status</span>
+<button onclick="openReceiptLink()" class="text-xs font-semibold telebirr-text-blue">Share</button>
+</div>
+<div class="p-6 flex-1 flex flex-col">
+<div class="text-center mb-6">
+<div class="w-12 h-12 rounded-full telebirr-green text-white text-xl flex items-center justify-center mx-auto mb-3">✓</div>
+<div class="text-sm font-bold telebirr-text-green mb-1">Successful</div>
+<div class="text-2xl font-extrabold text-gray-900">-<span id="receipt-total">0.00</span> <span class="text-xs font-semibold text-gray-500">ETB</span></div>
+</div>
+<div class="bg-gray-50 rounded-xl p-4 space-y-3 text-xs mb-6 border border-gray-100">
+<div class="flex justify-between">
+<span class="text-gray-500">Transaction Time:</span>
+<span id="receipt-time" class="font-semibold text-gray-800">2026/12/19 07:22:19</span>
+</div>
+<div class="flex justify-between">
+<span class="text-gray-500">Transaction Type:</span>
+<span class="font-semibold text-gray-800">Transfer Money</span>
+</div>
+<div class="flex justify-between">
+<span class="text-gray-500">Transaction To:</span>
+<span id="receipt-to-name" class="font-semibold text-gray-800">-</span>
+</div>
+<div class="flex justify-between">
+<span class="text-gray-500">Transaction Number:</span>
+<span id="receipt-ref" class="font-semibold text-gray-800">DLJ5RI218T</span>
+</div>
+<div class="flex justify-between">
+<span class="text-gray-500">Service Fee:</span>
+<span id="receipt-fee" class="font-semibold text-gray-800">-0.00 ETB</span>
+</div>
+<div class="flex justify-between">
+<span class="text-gray-500">Note:</span>
+<span id="receipt-note" class="font-semibold text-gray-800">Taxi</span>
+</div>
+</div>
+<div class="mt-auto flex flex-col gap-3">
+<button onclick="openReceiptLink()" class="w-full border border-gray-300 py-3.5 rounded-xl font-medium text-xs text-gray-700 flex items-center justify-center gap-2 hover:bg-gray-50">
+📄 View / Download PDF Receipt
+</button>
+<button onclick="goToScreen('screen-dashboard')" class="w-full telebirr-green text-white font-medium py-3.5 rounded-xl text-sm text-center">
+Finished
+</button>
+</div>
+</div>
+</div>
+<!-- SCREEN 9: PDF / WEB RECEIPT PREVIEW -->
+<div id="screen-pdf-view" class="screen pt-11 bg-gray-100">
+<div class="p-4 bg-white border-b border-gray-200 flex items-center justify-between">
+<button onclick="goToScreen('screen-receipt')" class="text-gray-600 text-sm">← Back</button>
+<span class="font-bold text-xs text-gray-500">transactioninfo.ethiotelecom.et</span>
+<button onclick="downloadPdfAlert()" class="text-[#0071BC] font-semibold text-xs">Download</button>
+</div>
+<div class="p-4 flex-1 overflow-y-auto">
+<div class="bg-white p-4 shadow-md rounded border border-gray-200 text-[10px] text-gray-700">
+<div class="flex justify-between items-start border-b border-gray-200 pb-2 mb-3">
+<div>
+<div class="font-bold text-xs telebirr-text-green">ethio telecom</div>
+<div class="text-[8px] text-gray-400">telebirr Share Company</div>
+</div>
+<div class="text-right text-[8px] text-gray-500">
+<div>TIN No: 0000030603</div>
+<div>VAT Reg: 012700</div>
+<div>Addis Ababa, Ethiopia</div>
+</div>
+</div>
+<h4 class="text-center font-bold text-[10px] bg-green-50 py-1 mb-3 telebirr-text-green">telebirr Transaction Information</h4>
+<div class="space-y-1.5 mb-4">
+<div class="flex justify-between"><span>Payer Name:</span><span class="font-semibold">Abebe</span></div>
+<div class="flex justify-between"><span>Payer telebirr No:</span><span class="font-semibold">25190097</span></div>
+<div class="flex justify-between"><span>Credited Party:</span><span id="pdf-cred-name" class="font-semibold">-</span></div>
+<div class="flex justify-between"><span>Credited telebirr No:</span><span id="pdf-cred-phone" class="font-semibold">2519-</span></div>
+<div class="flex justify-between"><span>Transaction Status:</span><span class="font-semibold text-green-600">Completed</span></div>
+</div>
+<table class="w-full text-left border-collapse border border-gray-200 mb-4 text-[9px]">
+<thead>
+<tr class="bg-gray-100 font-semibold">
+<th class="border border-gray-200 p-1">Invoice No.</th>
+<th class="border border-gray-200 p-1">Payment Date</th>
+<th class="border border-gray-200 p-1">Settled Amount</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td id="pdf-tbl-ref" class="border border-gray-200 p-1">DLJ5RI218T</td>
+<td id="pdf-tbl-date" class="border border-gray-200 p-1">19-12-2026 07:22:19</td>
+<td id="pdf-tbl-amt" class="border border-gray-200 p-1">0.00 Birr</td>
+</tr>
+<tr class="bg-gray-50">
+<td colspan="2" class="border border-gray-200 p-1 text-right font-semibold">Service Fee:</td>
+<td id="pdf-tbl-fee" class="border border-gray-200 p-1 font-semibold">0.00 Birr</td>
+</tr>
+<tr class="font-bold">
+<td colspan="2" class="border border-gray-200 p-1 text-right text-gray-900">Total Paid Amount:</td>
+<td id="pdf-tbl-total" class="border border-gray-200 p-1 text-gray-900">0.00 Birr</td>
+</tr>
+</tbody>
+</table>
+<div class="border-t border-gray-200 pt-2 text-center">
+<div class="font-bold mb-1">Verification URL Link:</div>
+<div id="pdf-url-link" class="text-[8px] text-blue-600 break-all select-all font-mono"></div>
+<div class="text-[8px] text-gray-400 mt-2">Scan QR to verify on telebirr SuperApp</div>
+</div>
+</div>
+</div>
+<div class="p-4 bg-white border-t border-gray-200">
+<button onclick="downloadPdfAlert()" class="w-full telebirr-blue text-white py-3 rounded-xl text-xs font-semibold text-center">
+Download PDF Document
+</button>
+</div>
+</div>
+</div>
+<script>
+let currentRecipientName = "";
+let currentRecipientPhone = "";
+let randomRefNumber = "";
+let transactionLink = "";
+let currentFee = 0;
+let currentAmount = 0;
+let currentTotal = 0;
+function calculateFee(amount) {
+if (amount <= 0) return 0;
+if (amount <= 50) return 0.50;
+if (amount <= 100) return 1.00;
+if (amount <= 500) return 2.50;
+if (amount <= 1000) return 5.00;
+return Math.min(10.00, +(amount * 0.01).toFixed(2));
+}
+function goToScreen(screenId) {
+document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+document.getElementById(screenId).classList.add('active');
+}
+function handlePhoneEntered() {
+const phoneInput = document.getElementById('recipient-phone').value.trim();
+if (!phoneInput) {
+alert("Please enter a mobile number");
+return;
+}
+currentRecipientPhone = phoneInput;
+document.getElementById('display-entered-phone').innerText = phoneInput;
+document.getElementById('recipient-name').value = "";
+document.getElementById('modal-name').classList.remove('hidden');
+}
+function closeNameModal() {
+document.getElementById('modal-name').classList.add('hidden');
+}
+function confirmRecipientName() {
+const nameInput = document.getElementById('recipient-name').value.trim();
+if (!nameInput) {
+alert("Please enter recipient name");
+return;
+}
+currentRecipientName = nameInput;
+closeNameModal();
+proceedToAmountScreen();
+}
+function proceedToAmountScreen() {
+document.getElementById('detail-recipient-name').innerText = currentRecipientName;
+document.getElementById('detail-recipient-phone').innerText = +251 ${currentRecipientPhone};
+document.getElementById('transfer-amount').value = "";
+document.getElementById('fee-preview-text').innerText = "Estimated fee: 0.00 ETB";
+goToScreen('screen-amount');
+}
+function updateFeeDisplay() {
+const amt = parseFloat(document.getElementById('transfer-amount').value) || 0;
+const fee = calculateFee(amt);
+document.getElementById('fee-preview-text').innerText = Estimated fee: ${fee.toFixed(2)} ETB;
+}
+function showConfirmationSheet() {
+const amt = parseFloat(document.getElementById('transfer-amount').value) || 0;
+if (amt <= 0) {
+alert("Please enter a valid amount");
+return;
+}
+currentAmount = amt;
+currentFee = calculateFee(amt);
+currentTotal = currentAmount + currentFee;
+document.getElementById('summary-name').innerText = currentRecipientName;
+document.getElementById('summary-amount').innerText = ${currentAmount.toFixed(2)} ETB;
+document.getElementById('summary-fee').innerText = ${currentFee.toFixed(2)} ETB;
+document.getElementById('summary-total').innerText = currentTotal.toFixed(2);
+document.getElementById('summary-note').innerText = document.getElementById('transfer-note').value || "None";
+goToScreen('screen-confirm');
+}
+function showPinModal() {
+document.getElementById('pin-display-total').innerText = ${currentTotal.toFixed(2)} ETB;
+document.getElementById('modal-tx-pin').classList.remove('hidden');
+}
+function closePinModal() {
+document.getElementById('modal-tx-pin').classList.add('hidden');
+}
+function executeTransfer() {
+closePinModal();
+goToScreen('screen-processing');
+const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+let refBody = "";
+for (let i = 0; i < 8; i++) {
+refBody += chars.charAt(Math.floor(Math.random() * chars.length));
+}
+randomRefNumber = "DL" + refBody;
+transactionLink = [https://transactioninfo.ethiotelecom.et/receipt/$](https://transactioninfo.ethiotelecom.et/receipt/$){randomRefNumber};
+setTimeout(() => {
+document.getElementById('receipt-total').innerText = currentTotal.toFixed(2);
+document.getElementById('receipt-ref').innerText = randomRefNumber;
+document.getElementById('receipt-to-name').innerText = currentRecipientName;
+document.getElementById('receipt-fee').innerText = -${currentFee.toFixed(2)} ETB;
+document.getElementById('receipt-note').innerText = document.getElementById('transfer-note').value || "None";
+const now = new Date();
+const formattedTime = now.getFullYear() + '/' +
+String(now.getMonth() + 1).padStart(2, '0') + '/' +
+String(now.getDate()).padStart(2, '0') + ' ' +
+String(now.getHours()).padStart(2, '0') + ':' +
+String(now.getMinutes()).padStart(2, '0') + ':' +
+String(now.getSeconds()).padStart(2, '0');
+document.getElementById('receipt-time').innerText = formattedTime;
+document.getElementById('pdf-cred-name').innerText = currentRecipientName;
+document.getElementById('pdf-cred-phone').innerText = 2519****${currentRecipientPhone.slice(-4)};
+document.getElementById('pdf-tbl-ref').innerText = randomRefNumber;
+document.getElementById('pdf-tbl-date').innerText = formattedTime;
+document.getElementById('pdf-tbl-amt').innerText = ${currentAmount.toFixed(2)} Birr;
+document.getElementById('pdf-tbl-fee').innerText = ${currentFee.toFixed(2)} Birr;
+document.getElementById('pdf-tbl-total').innerText = ${currentTotal.toFixed(2)} Birr;
+document.getElementById('pdf-url-link').innerText = transactionLink;
+const recentTxContainer = document.getElementById('dashboard-recent-tx');
+recentTxContainer.innerHTML = <div class="flex justify-between py-2 border-b border-gray-50"> <div> <div class="font-semibold text-gray-800">${currentRecipientName}</div> <div class="text-[9px] text-gray-400">Ref: ${randomRefNumber}</div> </div> <span class="font-semibold text-red-600">-${currentTotal.toFixed(2)} ETB</span> </div>;
+goToScreen('screen-receipt');
+}, 1500);
+}
+function openReceiptLink() {
+goToScreen('screen-pdf-view');
+}
+function downloadPdfAlert() {
+alert(Downloaded PDF successfully!\nFilename: telebirr_receipt_${randomRefNumber}.pdf\nVerification link: ${transactionLink});
+}
+</script>
+</body>
+</html>
